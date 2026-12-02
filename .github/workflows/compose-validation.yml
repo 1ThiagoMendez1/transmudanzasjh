@@ -1,0 +1,28 @@
+name: Validate isolated Compose stack
+on:
+  push:
+    branches: [codex/postgresql-redis-compose]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint && npm run typecheck
+      - run: node scripts/setup-env.mjs .env.test
+      - run: docker compose --env-file .env.test -p transmudanzasjh-qa up -d --build --wait --wait-timeout 180
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - if: always()
+        run: docker compose --env-file .env.test -p transmudanzasjh-qa ps -a
