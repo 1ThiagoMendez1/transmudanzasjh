@@ -1,5 +1,6 @@
 "use client";
 
+import {marketingImage} from '@/lib/marketing-image';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
@@ -46,7 +47,7 @@ export default function LandingPage() {
         {/* Background Image & Purple Overlay */}
         <div className="absolute inset-0 z-0 scale-105">
           <Image 
-            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop" 
+            src={marketingImage("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop")} 
             alt="Mudanza" 
             fill 
             className="object-cover object-center"
@@ -165,7 +166,7 @@ export default function LandingPage() {
       <section className="relative py-32 overflow-hidden">
         <div className="absolute inset-0 z-0">
           <Image 
-            src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=2070&auto=format&fit=crop" 
+            src={marketingImage("https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=2070&auto=format&fit=crop")} 
             alt="Fondo Mudanza" 
             fill 
             className="object-cover object-center scale-110"
@@ -247,7 +248,7 @@ export default function LandingPage() {
              <div className="relative w-full aspect-square md:aspect-[4/3] rounded-[2.5rem] overflow-hidden shadow-[0_20px_60px_-15px_rgba(0,0,0,0.2)] group">
                <div className="absolute inset-0 bg-primary/20 group-hover:bg-transparent transition-colors duration-500 z-10 mix-blend-overlay" />
                <img 
-                 src="https://www.transmudanzasjh.com/wp-content/uploads/2025/09/Ruta-de-entrega-en-Colombia-1-1024x683.png" 
+                 src={marketingImage("https://www.transmudanzasjh.com/wp-content/uploads/2025/09/Ruta-de-entrega-en-Colombia-1-1024x683.png")} 
                  alt="Ruta de entrega en Colombia"
                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                />

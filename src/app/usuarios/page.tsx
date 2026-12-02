@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { getUsers, createUser, deleteUser, SystemUser, UserRole, UserStatus } from '@/lib/users';
+import { getUsers, deleteUser, SystemUser, UserRole, UserStatus } from '@/lib/users';
 import { useToast } from '@/hooks/use-toast';
 
 export default function UsuariosDashboard() {

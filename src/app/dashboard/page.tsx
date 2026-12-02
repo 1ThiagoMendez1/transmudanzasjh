@@ -59,7 +59,7 @@ export default function Dashboard() {
     type: 'quote_pending',
     title: 'Nueva Cotización',
     desc: `${q.origin} - ${q.destination}`,
-    time: new Date(q.created_at || '').toLocaleDateString(),
+    time: new Date(q.createdAt || '').toLocaleDateString(),
     value: 'Pendiente',
     icon: Clock,
     color: 'text-amber-500',

@@ -48,7 +48,8 @@ import {
 } from '@/lib/routes';
 import { getStaff, StaffMember } from '@/lib/staff';
 import { getFleet, FleetVehicle } from '@/lib/fleet';
-import { supabase } from '@/lib/supabase';
+import {uploadFile} from '@/lib/api';
+import {getUsers,type SystemUser} from '@/lib/users';
 
 export default function RutasActivas() {
   const [activeJourneys, setActiveJourneys] = useState<ActiveJourney[]>([]);
@@ -58,7 +59,7 @@ export default function RutasActivas() {
   const [selectedJourneyId, setSelectedJourneyId] = useState('');
   const [activeNode, setActiveNode] = useState<JourneyNode | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeDrivers, setActiveDrivers] = useState<StaffMember[]>([]);
+  const [activeDrivers, setActiveDrivers] = useState<SystemUser[]>([]);
   const [availableVehicles, setAvailableVehicles] = useState<FleetVehicle[]>([]);
   
   // Modals
@@ -80,8 +81,8 @@ export default function RutasActivas() {
       setAcceptedQuotes(accepted);
     });
 
-    // Cargar conductores activos y vehículos disponibles desde Supabase
-    getStaff().then(staff => {
+    // Cargar conductores activos y vehículos disponibles
+    getUsers().then(staff => {
       const drivers = staff.filter(s => s.role?.toLowerCase().includes('conductor') && s.status === 'Activo');
       setActiveDrivers(drivers);
     });
@@ -107,19 +108,8 @@ export default function RutasActivas() {
     }
     loadJourneys();
 
-    const channel = supabase
-      .channel('dashboard_realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'journey_nodes' }, () => {
-        loadJourneys();
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'active_journeys' }, () => {
-        loadJourneys();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    const timer=setInterval(loadJourneys,15000);
+    return ()=>clearInterval(timer);
   }, []);
 
   const activeJourney = activeJourneys.find(j => j.id === selectedJourneyId) || activeJourneys[0];
@@ -185,10 +175,11 @@ export default function RutasActivas() {
       return;
     }
 
-    const newId = `GUIA-${Math.floor(Math.random() * 900000) + 100000}`;
+    const newId = `GUIA-${crypto.randomUUID().toUpperCase()}`;
     
     await createJourney({
       id: newId,
+      quoteId:selectedQuoteId || undefined,
       driver: newJourneyData.driver,
       truck: newJourneyData.truck,
       origin: newJourneyData.origin,
@@ -231,7 +222,7 @@ export default function RutasActivas() {
       destinatario: newRouteData.destinatario,
       fechaRecepcion: newRouteData.fechaRecepcion,
       description: `Servicio Adicional Autorizado (${autoGuia})`,
-      photosCount: newRouteData.photosCount,
+      photoUrl: newRouteData.photosCount && servicePhoto ? await uploadFile('journey',activeJourney.id,'photo',servicePhoto) : undefined,
       autoGuia
     });
 
@@ -249,22 +240,15 @@ export default function RutasActivas() {
     });
   };
 
-  const handleSimulatePhotoUpload = () => {
-    toast({ title: "Cargando...", description: "Simulando subida de imágenes..." });
-    setTimeout(() => {
-      setNewRouteData(prev => ({ ...prev, photosCount: prev.photosCount + 2 }));
-      toast({ title: "Evidencias Listas", description: "Se adjuntaron 2 fotografías al servicio." });
-    }, 1000);
+  const [servicePhoto,setServicePhoto]=useState<File|null>(null);
+  const [expenseFile,setExpenseFile]=useState<File|null>(null);
+  const pickPhoto=(expense:boolean)=>{
+    const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png';
+    input.onchange=()=>{const file=input.files?.[0];if(!file)return;
+      if(expense){setExpenseFile(file);setNewExpenseData(prev=>({...prev,photosCount:1}));}
+      else{setServicePhoto(file);setNewRouteData(prev=>({...prev,photosCount:1}));}};
+    input.click();
   };
-
-  const handleSimulateExpensePhotoUpload = () => {
-    toast({ title: "Cargando...", description: "Subiendo foto de factura/recibo..." });
-    setTimeout(() => {
-      setNewExpenseData(prev => ({ ...prev, photosCount: prev.photosCount + 1 }));
-      toast({ title: "Evidencia Lista", description: "Se adjuntó la foto del comprobante." });
-    }, 1000);
-  };
-
   const handleAddExpense = async () => {
     if (!newExpenseData.label || !newExpenseData.amount) {
       toast({ variant: "destructive", title: "Faltan datos", description: "El tipo de gasto y el monto son obligatorios." });
@@ -277,7 +261,7 @@ export default function RutasActivas() {
       newExpenseData.label,
       amountNum,
       newExpenseData.description,
-      newExpenseData.photosCount
+      newExpenseData.photosCount && expenseFile ? await uploadFile('journey',activeJourney.id,'photo',expenseFile) : undefined
     );
 
     const journeys = await getAllActiveJourneys();
@@ -769,7 +753,7 @@ export default function RutasActivas() {
                     <div className="space-y-2">
                       <Label className="font-bold flex items-center gap-2">Evidencias Fotográficas de Paquetería</Label>
                       <div 
-                        onClick={handleSimulatePhotoUpload}
+                        onClick={()=>pickPhoto(false)}
                         className="border-2 border-dashed border-primary/30 rounded-2xl p-6 text-center bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer"
                       >
                         {newRouteData.photosCount === 0 ? (
@@ -1180,7 +1164,7 @@ export default function RutasActivas() {
                         <div className="space-y-2">
                           <Label className="font-bold flex items-center gap-2">Evidencia (Recibo/Factura)</Label>
                           <div 
-                            onClick={handleSimulateExpensePhotoUpload}
+                            onClick={()=>pickPhoto(true)}
                             className="border-2 border-dashed border-destructive/30 rounded-2xl p-4 text-center bg-destructive/5 hover:bg-destructive/10 transition-colors cursor-pointer"
                           >
                             {newExpenseData.photosCount === 0 ? (

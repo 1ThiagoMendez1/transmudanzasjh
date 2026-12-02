@@ -17,13 +17,19 @@ import { Button } from '@/components/ui/button';
 
 export type JourneyNode = {
   id: string;
-  type: 'start' | 'loading' | 'stop' | 'delivery' | 'expense' | 'return' | 'closure';
+  type: 'start' | 'loading' | 'stop' | 'delivery' | 'expense' | 'return' | 'closure' | 'route_request';
   label: string;
   time: string;
-  status: 'completed' | 'current' | 'pending';
+  status: 'completed' | 'current' | 'pending' | 'pending_approval' | 'rejected';
   isExtra?: boolean;
   isOriginalFinal?: boolean;
   details?: {
+    isCompany?: boolean;
+    photoUrl?: string;
+    destination?: string;
+    cargoDetails?: string;
+    pickupLocation?: string;
+    nit?: string;
     client?: string;
     address?: string;
     amount?: number;

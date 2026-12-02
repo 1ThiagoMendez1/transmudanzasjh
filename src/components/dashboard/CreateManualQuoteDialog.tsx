@@ -48,8 +48,8 @@ export function CreateManualQuoteDialog({ onQuoteCreated }: { onQuoteCreated: ()
 
   const handleCopyText = () => {
     if (!credentials) return;
-    const portalUrl = `${window.location.origin}/portal-cliente/${credentials.id}?doc=${credentials.clientDocument}`;
-    const textToCopy = `¡Hola ${formData.clientName}! 👋\n\nAquí tienes el acceso a tu portal de cotización interactivo de TransMudanzas.\n\n🔗 *Ingresa directamente aquí:* ${portalUrl}\n\nAllí podrás subir tus fotos, documentos y comunicarte con nosotros. ¡Estamos en contacto!`;
+    const portalUrl = `${window.location.origin}/portal-cliente`;
+    const textToCopy = `¡Hola ${formData.clientName}! 👋\n\nAquí tienes el acceso a tu portal de cotización interactivo de TransMudanzas.\n\n🔗 *Ingresa directamente aquí:* ${portalUrl}\n\nIngresa el código ${credentials.id} y tu documento. Allí podrás subir tus fotos, documentos y comunicarte con nosotros. ¡Estamos en contacto!`;
     
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
@@ -179,8 +179,8 @@ export function CreateManualQuoteDialog({ onQuoteCreated }: { onQuoteCreated: ()
                 ¡Hola {formData.clientName}! 👋<br/><br/>
                 Aquí tienes el acceso a tu portal de cotización interactivo de TransMudanzas.<br/><br/>
                 🔗 <b>Ingresa directamente aquí:</b><br/> 
-                <span className="text-primary truncate block mt-1">{window.location.origin}/portal-cliente/{credentials.id}?doc={credentials.clientDocument}</span><br/>
-                Allí podrás subir tus fotos, documentos y comunicarte con nosotros. ¡Estamos en contacto!
+                <span className="text-primary truncate block mt-1">{window.location.origin}/portal-cliente</span><br/>
+                Ingresa el código {credentials.id} y tu documento. Allí podrás subir tus fotos, documentos y comunicarte con nosotros. ¡Estamos en contacto!
               </p>
             </div>
 

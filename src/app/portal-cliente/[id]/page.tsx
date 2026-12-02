@@ -4,8 +4,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { getQuoteByCredentials, addQuoteMessage, addQuoteDocument, updateQuotePhotos, WebQuote } from '@/lib/quotes';
-import { useParams, useSearchParams, useRouter } from 'next/navigation';
+import { getQuoteById, addQuoteMessage, WebQuote } from '@/lib/quotes';
+import { useParams, useRouter } from 'next/navigation';
+import {uploadFile,operation} from '@/lib/api';
 import { Loader2, Send, UploadCloud, LogOut, CheckCircle2, Circle, Check, FileText, Image as ImageIcon, MapPin, Map } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
@@ -19,10 +20,8 @@ const STATUS_STEPS = [
 export default function ClientPortalDashboard() {
   const router = useRouter();
   const params = useParams();
-  const searchParams = useSearchParams();
   
   const id = params.id as string;
-  const clientDocument = searchParams.get('doc');
 
   const [quote, setQuote] = useState<WebQuote | null>(null);
   const [loading, setLoading] = useState(true);
@@ -32,17 +31,17 @@ export default function ClientPortalDashboard() {
   const [sendingMsg, setSendingMsg] = useState(false);
   const chatRef = useRef<HTMLDivElement>(null);
 
-  // Upload states (Simulated)
+  // Estado de carga
   const [uploadingDoc, setUploadingDoc] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   useEffect(() => {
-    if (!id || !clientDocument) {
+    if (!id) {
       router.push('/portal-cliente');
       return;
     }
-    fetchData(id, clientDocument);
-  }, [id, clientDocument]);
+    fetchData(id);
+  }, [id]);
 
   useEffect(() => {
     if (chatRef.current) {
@@ -50,9 +49,9 @@ export default function ClientPortalDashboard() {
     }
   }, [quote?.messages]);
 
-  const fetchData = async (quoteId: string, doc: string) => {
+  const fetchData = async (quoteId: string) => {
     try {
-      const data = await getQuoteByCredentials(quoteId, doc);
+      const data = await getQuoteById(quoteId);
       if (!data || data.isLocked) {
         toast({ variant: "destructive", title: "Acceso Denegado", description: "El portal ha sido cerrado o las credenciales son inválidas." });
         router.push('/portal-cliente');
@@ -66,7 +65,8 @@ export default function ClientPortalDashboard() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await operation('portal-logout');
     router.push('/portal-cliente');
   };
 
@@ -77,7 +77,7 @@ export default function ClientPortalDashboard() {
     try {
       await addQuoteMessage(quote.id, quote.messages || [], { text: messageText, sender: 'client' });
       setMessageText('');
-      if (id && clientDocument) await fetchData(id, clientDocument);
+      if (id) await fetchData(id);
     } catch (e) {
       toast({ variant: "destructive", title: "Error", description: "No se pudo enviar el mensaje" });
     } finally {
@@ -85,20 +85,15 @@ export default function ClientPortalDashboard() {
     }
   };
 
-  const simulateDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files.length || !quote) return;
     setUploadingDoc(true);
     const file = e.target.files[0];
     
-    // Simulate network delay
-    await new Promise(r => setTimeout(r, 1500));
     
     try {
-      // Here you would upload to Supabase Storage and get the URL
-      // We simulate it using a dummy URL
-      const dummyUrl = URL.createObjectURL(file);
-      await addQuoteDocument(quote.id, quote.documents || [], dummyUrl, file.name);
-      if (id && clientDocument) await fetchData(id, clientDocument);
+      await uploadFile('quote',quote.id,'document',file);
+      if (id) await fetchData(id);
       toast({ title: "Documento Subido", description: "El archivo ha sido guardado correctamente." });
     } catch (error) {
       toast({ variant: "destructive", title: "Error", description: "No se pudo subir el documento." });
@@ -107,19 +102,15 @@ export default function ClientPortalDashboard() {
     }
   };
 
-  const simulatePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files.length || !quote) return;
     setUploadingPhoto(true);
     const file = e.target.files[0];
     
-    await new Promise(r => setTimeout(r, 1500));
     
     try {
-      // Simulate image upload
-      const dummyUrl = URL.createObjectURL(file);
-      const newPhotos = [...(quote.photos || []), dummyUrl];
-      await updateQuotePhotos(quote.id, newPhotos);
-      if (id && clientDocument) await fetchData(id, clientDocument);
+      await uploadFile('quote',quote.id,'photo',file);
+      if (id) await fetchData(id);
       toast({ title: "Foto Subida", description: "La imagen ha sido agregada a tu inventario." });
     } catch (error) {
       toast({ variant: "destructive", title: "Error", description: "No se pudo subir la foto." });
@@ -219,7 +210,7 @@ export default function ClientPortalDashboard() {
                   <UploadCloud className="text-primary mb-2" size={24} />
                 )}
                 <span className="text-sm font-medium text-primary">Subir foto (.jpg, .png)</span>
-                <input type="file" accept="image/*" className="hidden" onChange={simulatePhotoUpload} disabled={uploadingPhoto} />
+                <input type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} disabled={uploadingPhoto} />
               </label>
 
               {(quote.photos || []).length > 0 && (
@@ -242,7 +233,7 @@ export default function ClientPortalDashboard() {
                   <UploadCloud className="text-secondary mb-2" size={24} />
                 )}
                 <span className="text-sm font-medium text-secondary">Subir archivo (.pdf, .doc)</span>
-                <input type="file" className="hidden" onChange={simulateDocumentUpload} disabled={uploadingDoc} />
+                <input type="file" className="hidden" onChange={handleDocumentUpload} disabled={uploadingDoc} />
               </label>
 
               {(quote.documents || []).length > 0 && (

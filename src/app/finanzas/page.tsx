@@ -70,12 +70,9 @@ export default function Finanzas() {
 
     try {
       await createExpense({
-        date: new Date().toISOString().split('T')[0],
         category: newExpense.category,
         amount: Number(newExpense.amount),
         description: newExpense.description,
-        reference: newExpense.reference || undefined,
-        status: 'Pagado'
       });
       toast({ title: "Éxito", description: "Movimiento registrado." });
       setIsAddExpenseOpen(false);
@@ -246,7 +243,7 @@ export default function Finanzas() {
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-sm truncate">{tx.description}</p>
                         <div className="flex justify-between items-center mt-1">
-                          <span className="text-xs text-muted-foreground">{new Date(tx.date).toLocaleDateString()}</span>
+                          <span className="text-xs text-muted-foreground">{new Date(tx.expense_date!).toLocaleDateString()}</span>
                           <span className="text-[10px] font-bold px-2 py-0.5 bg-muted rounded-md">{tx.category}</span>
                         </div>
                       </div>

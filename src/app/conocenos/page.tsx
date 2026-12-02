@@ -1,5 +1,6 @@
 "use client";
 
+import {marketingImage} from '@/lib/marketing-image';
 import React, { useState, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { 
@@ -42,25 +43,25 @@ export default function ConocenosPage() {
       title: "Chevrolet - Modelo 2024",
       dims: "7.20 M largo x 2.40 ancho x 2.65 alto",
       cap: "45 mts cúbicos, furgón estacas",
-      img: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&q=80"
+      img: marketingImage("https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&q=80")
     },
     {
       title: "Chevrolet - Modelo 2021",
       dims: "7.50 M largo x 2.60 ancho x 2.60 alto",
       cap: "50 mts cúbicos, furgón estacas",
-      img: "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&q=80"
+      img: marketingImage("https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&q=80")
     },
     {
       title: "Foton - Modelo 2024",
       dims: "7.50 M largo x 2.60 ancho x 2.60 alto",
       cap: "50 mts cúbicos, furgón estacas",
-      img: "https://images.unsplash.com/photo-1586191582155-738942b08272?auto=format&fit=crop&q=80"
+      img: marketingImage("https://images.unsplash.com/photo-1586191582155-738942b08272?auto=format&fit=crop&q=80")
     },
     {
       title: "JMC - Modelo 2024",
       dims: "7.50 M largo x 2.60 ancho x 2.60 alto",
       cap: "50 mts cúbicos, furgón estacas",
-      img: "https://images.unsplash.com/photo-1610499092497-6a40a232f7bd?auto=format&fit=crop&q=80"
+      img: marketingImage("https://images.unsplash.com/photo-1610499092497-6a40a232f7bd?auto=format&fit=crop&q=80")
     }
   ];
 
@@ -81,7 +82,7 @@ export default function ConocenosPage() {
       <section className="relative h-[65vh] min-h-[500px] flex items-center justify-center overflow-hidden">
         <motion.div style={{ y: yHero }} className="absolute inset-0 z-0">
           <Image 
-            src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80" 
+            src={marketingImage("https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80")} 
             alt="" 
             fill
             priority
@@ -147,7 +148,7 @@ export default function ConocenosPage() {
             >
               <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-purple-500/20 rounded-3xl transform translate-x-6 translate-y-6" />
               <div className="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl">
-                <Image src="https://www.transmudanzasjh.com/wp-content/uploads/2025/09/Imagen-de-WhatsApp-2025-09-03-a-las-20.10.22_9b3c0849-200x300.jpg" alt="Johanna Herrera" fill className="object-cover" />
+                <Image src={marketingImage("https://www.transmudanzasjh.com/wp-content/uploads/2025/09/Imagen-de-WhatsApp-2025-09-03-a-las-20.10.22_9b3c0849-200x300.jpg")} alt="Johanna Herrera" fill className="object-cover" />
               </div>
             </motion.div>
           </div>
@@ -171,7 +172,7 @@ export default function ConocenosPage() {
               className="md:w-1/2 relative group"
             >
               <div className="relative aspect-[16/10] rounded-3xl overflow-hidden shadow-2xl">
-                <Image src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80" alt="Nuestro Equipo" fill className="object-cover group-hover:scale-105 transition-transform duration-700" />
+                <Image src={marketingImage("https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80")} alt="Nuestro Equipo" fill className="object-cover group-hover:scale-105 transition-transform duration-700" />
               </div>
               <div className="absolute -bottom-10 -right-10 bg-white p-8 rounded-3xl shadow-xl max-w-sm hidden lg:block border border-slate-100">
                 <Users size={40} className="text-primary mb-4" />
@@ -257,7 +258,7 @@ export default function ConocenosPage() {
       <section className="relative py-32 overflow-hidden">
         <motion.div style={{ y: yHistory }} className="absolute inset-0 z-0">
           <Image 
-            src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&q=80" 
+            src={marketingImage("https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&q=80")} 
             alt="Historia Warehouse" 
             fill
             className="object-cover"

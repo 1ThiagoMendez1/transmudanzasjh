@@ -24,7 +24,8 @@ import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { getSession } from "@/app/actions/auth";
 import { getAllActiveJourneys, ActiveJourney } from "@/lib/routes";
-import { supabase } from "@/lib/supabase";
+import {uploadFile} from "@/lib/api";
+import {addExpenseToJourney} from "@/lib/routes";
 import { Loader2 } from "lucide-react";
 
 const EXPENSE_CATEGORIES = [
@@ -112,67 +113,9 @@ export default function ConductoresPage() {
 
     setIsSubmitting(true);
     try {
-      let finalPhotoUrl = null;
-
-      toast({ title: "Subiendo evidencia...", description: "Por favor espera." });
-      const fileExt = photo.name.split('.').pop() || 'jpg';
-      const fileName = `exp_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const filePath = `${activeRoute.id}/${fileName}`;
-
-      const { error: uploadError, data } = await supabase.storage
-        .from('evidencias')
-        .upload(filePath, photo);
-
-      if (uploadError) {
-        console.error("Error uploading photo:", uploadError);
-        toast({ title: "Advertencia", description: "El gasto se guardará pero la foto no pudo subirse.", variant: "destructive" });
-      } else if (data) {
-        const { data: publicUrlData } = supabase.storage
-          .from('evidencias')
-          .getPublicUrl(filePath);
-        
-        finalPhotoUrl = publicUrlData.publicUrl;
-      }
-
-      const amountNum = parseFloat(amount);
-      const newNode = {
-        journey_id: activeRoute.id,
-        node_id: `exp-${Date.now()}`,
-        type: 'expense',
-        label: selectedCategory?.label || "Otro",
-        time_str: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        status: 'completed',
-        sequence_order: Date.now(),
-        details: {
-          description: notes,
-          photoUrl: finalPhotoUrl,
-          photosCount: finalPhotoUrl ? 1 : 0,
-          amount: amountNum
-        }
-      };
-
-      await supabase.from('journey_nodes').insert([newNode]);
-      
-      const currentSpentStr = activeRoute.spent || "$0";
-      const currentSpent = parseInt(currentSpentStr.replace(/[^\d-]/g, '') || '0', 10);
-      const newSpent = currentSpent + amountNum;
-      
-      const currentFundStr = activeRoute.fund || "$0";
-      const currentFund = parseInt(currentFundStr.replace(/[^\d-]/g, '') || '0', 10);
-      const newFund = currentFund - amountNum;
-      
-      await supabase.from('active_journeys').update({ 
-        spent: `$${newSpent.toLocaleString('es-CO')}`,
-        fund: `$${newFund.toLocaleString('es-CO')}`
-      }).eq('id', activeRoute.id);
-      
-      await supabase.from('expenses').insert([{
-        journey_id: activeRoute.id,
-        amount: amountNum,
-        description: notes,
-        category: selectedCategory?.label || "Otro"
-      }]);
-
+      const photoUrl=await uploadFile('journey',activeRoute.id,'photo',photo);
+      const amountNum=Number(amount);
+      setActiveRoute(await addExpenseToJourney(activeRoute.id,selectedCategory?.label || 'Otro',amountNum,notes,photoUrl));
       toast({
         title: "Gasto reportado",
         description: `El gasto de ${selectedCategory?.label} por $${amountNum.toLocaleString('es-CO')} ha sido enviado.`,

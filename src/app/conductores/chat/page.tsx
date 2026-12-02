@@ -1,5 +1,6 @@
 "use client";
 
+import {operation} from '@/lib/api';
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, MapPin, Camera, MoreVertical, Truck } from "lucide-react";
@@ -18,21 +19,8 @@ export default function ConductoresChat() {
     }
   }, [messages]);
 
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newMessage.trim()) return;
-
-    setMessages([...messages, {
-      id: messages.length + 1,
-      sender: "Carlos Martínez",
-      text: newMessage,
-      isSystem: false,
-      isMe: true,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      avatar: "https://i.pravatar.cc/150?u=carlos"
-    }]);
-    setNewMessage("");
-  };
+  useEffect(()=>{const refresh=()=>operation<any[]>('chat-list').then(setMessages);refresh();const timer=setInterval(refresh,10000);return ()=>clearInterval(timer);},[]);
+  const handleSend=async (e:React.FormEvent)=>{e.preventDefault();if(!newMessage.trim())return;setMessages(await operation<any[]>('chat-send',{text:newMessage}));setNewMessage('');};
 
   return (
     <div className="w-full h-full flex flex-col relative">
@@ -44,7 +32,7 @@ export default function ConductoresChat() {
           </div>
           <div>
             <h1 className="font-bold text-slate-800 leading-tight">Canal de Ruta Global</h1>
-            <p className="text-xs text-green-600 font-medium">12 conductores en línea</p>
+            <p className="text-xs text-green-600 font-medium">Mensajes del equipo</p>
           </div>
         </div>
         <Button variant="ghost" size="icon" className="text-slate-500">
@@ -82,7 +70,7 @@ export default function ConductoresChat() {
                     <div className={`px-4 py-2.5 rounded-2xl shadow-sm text-sm ${msg.isMe ? 'bg-primary text-white rounded-tr-sm' : 'bg-white text-slate-800 border border-slate-100 rounded-tl-sm'}`}>
                       {msg.text}
                     </div>
-                    <span className="text-[10px] text-slate-400 mt-1 mx-1">{msg.time}</span>
+                    <span className="text-[10px] text-slate-400 mt-1 mx-1">{new Date(msg.time).toLocaleTimeString('es-CO')}</span>
                   </div>
                 </div>
               )}

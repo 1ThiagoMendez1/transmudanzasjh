@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import {operation} from './api';
 
 export interface StaffMember {
   id?: string;
@@ -9,35 +9,7 @@ export interface StaffMember {
   status?: string;
 }
 
-export async function getStaff(): Promise<StaffMember[]> {
-  const { data, error } = await supabase.from('staff').select('*').order('created_at', { ascending: false });
-  if (error) {
-    console.error('Error fetching staff:', error);
-    return [];
-  }
-  return data;
-}
-
-export async function createStaffMember(staff: StaffMember): Promise<void> {
-  const { error } = await supabase.from('staff').insert([staff]);
-  if (error) {
-    console.error('Error creating staff member:', error);
-    throw new Error('No se pudo registrar al miembro del personal');
-  }
-}
-
-export async function updateStaffMember(id: string, updates: Partial<StaffMember>): Promise<void> {
-  const { error } = await supabase.from('staff').update(updates).eq('id', id);
-  if (error) {
-    console.error('Error updating staff member:', error);
-    throw new Error('No se pudo actualizar al miembro del personal');
-  }
-}
-
-export async function deleteStaffMember(id: string): Promise<void> {
-  const { error } = await supabase.from('staff').delete().eq('id', id);
-  if (error) {
-    console.error('Error deleting staff member:', error);
-    throw new Error('No se pudo eliminar al miembro del personal');
-  }
-}
+export function getStaff(){return operation<StaffMember[]>('catalog-list',{collection:'staff'});}
+export function createStaffMember(data:StaffMember){return operation<StaffMember>('catalog-create',{collection:'staff',data});}
+export function updateStaffMember(id:string,data:Partial<StaffMember>){return operation('catalog-update',{collection:'staff',id,data});}
+export function deleteStaffMember(id:string){return operation('catalog-delete',{collection:'staff',id});}

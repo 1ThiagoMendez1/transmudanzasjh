@@ -1,5 +1,6 @@
 "use client";
 
+import {marketingImage} from '@/lib/marketing-image';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -91,7 +92,7 @@ export default function FAQPage() {
         {/* Background Image & Purple Overlay */}
         <div className="absolute inset-0 z-0 scale-105">
           <Image 
-            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop" 
+            src={marketingImage("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop")} 
             alt="Interior del Hogar" 
             fill 
             className="object-cover object-center"

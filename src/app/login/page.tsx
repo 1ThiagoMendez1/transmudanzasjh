@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Truck, Lock, Mail, Loader2, ArrowRight } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import {homeFor} from '@/lib/access';
 import { loginAction } from '@/app/actions/auth';
 import { useToast } from '@/hooks/use-toast';
 
@@ -26,11 +27,7 @@ export default function LoginPage() {
       
       if (result.success) {
         toast({ title: 'Bienvenido', description: 'Has iniciado sesión correctamente.' });
-        if (result.role === 'conductor') {
-          router.push('/conductores');
-        } else {
-          router.push('/dashboard');
-        }
+        router.push(homeFor(result.role));
       } else {
         toast({ variant: 'destructive', title: 'Error', description: result.error });
       }

@@ -1,5 +1,6 @@
 "use client";
 
+import {marketingImage} from '@/lib/marketing-image';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
@@ -12,11 +13,11 @@ import { PublicNavigation } from '@/components/PublicNavigation';
 
 // --- Real Images ---
 const imageList = {
-  asesoria: "https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&q=80",
-  desarme: "https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&q=80",
-  embalaje: "https://images.unsplash.com/photo-1555626906-fcf10d6851b4?auto=format&fit=crop&q=80",
-  transporte: "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&q=80",
-  descarga: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80"
+  asesoria: marketingImage("https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&q=80"),
+  desarme: marketingImage("https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&q=80"),
+  embalaje: marketingImage("https://images.unsplash.com/photo-1555626906-fcf10d6851b4?auto=format&fit=crop&q=80"),
+  transporte: marketingImage("https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&q=80"),
+  descarga: marketingImage("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80")
 };
 
 export default function HogarPage() {
@@ -51,7 +52,7 @@ export default function HogarPage() {
       <section className="relative h-[70vh] min-h-[500px] flex flex-col items-center justify-center overflow-hidden pt-20">
         <div className="absolute inset-0 z-0 scale-105">
           <Image 
-            src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=2073&auto=format&fit=crop" 
+            src={marketingImage("https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=2073&auto=format&fit=crop")} 
             alt="Mudanza Hogar" 
             fill 
             className="object-cover object-center"

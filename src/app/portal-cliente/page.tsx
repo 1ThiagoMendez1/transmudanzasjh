@@ -41,11 +41,9 @@ export default function ClientPortalLoginPage() {
           return;
         }
 
-        // Use localStorage or cookie to store the session temporarily for the dashboard
-        localStorage.setItem('mivra_portal_auth', JSON.stringify({ id: result.id, clientDocument: result.clientDocument }));
         
         toast({ title: "Bienvenido", description: `Accediendo al portal de ${result.clientName}` });
-        router.push('/portal-cliente/dashboard');
+        router.push('/portal-cliente/'+result.id);
 
       } else {
         toast({

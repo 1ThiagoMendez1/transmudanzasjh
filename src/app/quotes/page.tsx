@@ -11,7 +11,10 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ArrowRight, Loader2, MoreHorizontal, CheckCircle2, MapPin, Truck, Globe } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
-import { getAllWebQuotes, updateQuoteStatus, WebQuote, QuoteStatus } from '@/lib/quotes';
+import {getUsers} from '@/lib/users';
+import {getFleet} from '@/lib/fleet';
+import {getStaff} from '@/lib/staff';
+import { getQuoteById,getAllWebQuotes, updateQuoteStatus, WebQuote, QuoteStatus } from '@/lib/quotes';
 import { useRouter } from 'next/navigation';
 import { 
   Dialog,
@@ -26,35 +29,13 @@ import { createJourney } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { CreateManualQuoteDialog } from '@/components/dashboard/CreateManualQuoteDialog';
 
-const DISPATCH_DRIVERS = [
-  "Carlos Rodríguez",
-  "Luis Pérez",
-  "Carlos Gómez",
-  "Luis Martinez",
-  "Andrés Felipe",
-  "Juan Pérez",
-  "Roberto Sánchez"
-];
-
-const DISPATCH_TRUCKS = [
-  { plate: "XYZ-123", label: "Furgón NPR - XYZ-123" },
-  { plate: "ABC-987", label: "Camión Sencillo - ABC-987" },
-  { plate: "DEF-456", label: "Tractomula - DEF-456" },
-  { plate: "GHI-789", label: "Furgón NHR - GHI-789" },
-  { plate: "ABC-456", label: "Camión Grande - ABC-456" },
-  { plate: "DEF-789", label: "Planchón - DEF-789" },
-  { plate: "GHI-012", label: "Furgoneta - GHI-012" }
-];
-
-const DISPATCH_HELPERS = [
-  "Pedro Sánchez",
-  "Juan Díaz",
-  "Andrés Ruiz",
-  "Jorge Silva"
-];
-
 export default function QuotesPage() {
   const router = useRouter();
+  const [drivers,setDrivers]=useState<string[]>([]),[trucks,setTrucks]=useState<string[]>([]),[helpers,setHelpers]=useState<string[]>([]);
+  useEffect(()=>{Promise.all([getUsers(),getFleet(),getStaff()]).then(([users,fleet,staff])=>{
+    setDrivers(users.filter(u=>u.role==='conductor'&&u.status==='Activo').map(u=>u.name));
+    setTrucks(fleet.filter(v=>v.status==='Disponible').map(v=>v.plate));setHelpers(staff.filter(s=>s.status==='Activo'&&/ayudante|auxiliar/i.test(s.role)).map(s=>s.name));
+  });},[]);
 
   // --- Web Quotes State ---
   const [webQuotes, setWebQuotes] = useState<WebQuote[]>([]);
@@ -93,8 +74,8 @@ export default function QuotesPage() {
     toast({ title: "Estado Actualizado", description: `La cotización ${id} ahora está ${status}` });
   };
 
-  const handleOpenDetails = (quote: WebQuote) => {
-    setSelectedQuote(quote);
+  const handleOpenDetails = async (quote: WebQuote) => {
+    setSelectedQuote(await getQuoteById(quote.id));
     setActiveTabModal('details');
     setDriver('');
     setTruck('');
@@ -110,7 +91,7 @@ export default function QuotesPage() {
       return;
     }
 
-    const routeId = `GUIA-${Math.floor(100000 + Math.random() * 900000)}`;
+    const routeId = `GUIA-${crypto.randomUUID().toUpperCase()}`;
     
     // 1. Create the active route in routes.ts
     await createJourney({
@@ -125,7 +106,7 @@ export default function QuotesPage() {
     });
 
     // 2. Set quote status to 'Aceptada'
-    await updateQuoteStatus(selectedQuote.id, 'Aceptada', parseInt(assignedFund));
+
     
     // 3. Refresh quote list
     fetchWebQuotes();
@@ -323,13 +304,9 @@ export default function QuotesPage() {
 
                   <div className="space-y-3">
                     <p className="text-xs uppercase font-bold text-muted-foreground font-semibold">Fotos de la Carga</p>
-                    {/* If no photos, render mock ones to look beautiful and professional */}
+                    {!selectedQuote.photos?.length && <p>Sin fotos adjuntas.</p>}
                     <div className="grid grid-cols-3 gap-3">
-                      {(selectedQuote.photos && selectedQuote.photos.length > 0 ? selectedQuote.photos : [
-                        "https://picsum.photos/seed/mivra_sofa/400/300",
-                        "https://picsum.photos/seed/mivra_boxes/400/300",
-                        "https://picsum.photos/seed/mivra_dining/400/300"
-                      ]).map((photoUrl, i) => (
+                      {(selectedQuote.photos || []).map((photoUrl, i) => (
                         <div key={i} className="relative aspect-[4/3] rounded-xl overflow-hidden border bg-muted shadow-sm hover:shadow-md transition-shadow">
                           <img
                             src={photoUrl}
@@ -411,7 +388,7 @@ export default function QuotesPage() {
                         onChange={(e) => setDriver(e.target.value)}
                       >
                         <option value="">Seleccione conductor...</option>
-                        {DISPATCH_DRIVERS.map((d, idx) => (
+                        {drivers.map((d, idx) => (
                           <option key={idx} value={d}>{d}</option>
                         ))}
                       </select>
@@ -425,8 +402,8 @@ export default function QuotesPage() {
                         onChange={(e) => setTruck(e.target.value)}
                       >
                         <option value="">Seleccione vehículo...</option>
-                        {DISPATCH_TRUCKS.map((t, idx) => (
-                          <option key={idx} value={t.label}>{t.label}</option>
+                        {trucks.map((t, idx) => (
+                          <option key={idx} value={t}>{t}</option>
                         ))}
                       </select>
                     </div>
@@ -435,7 +412,7 @@ export default function QuotesPage() {
                   <div className="space-y-3">
                     <Label className="font-semibold text-sm">Ayudantes / Auxiliares Asignados</Label>
                     <div className="grid grid-cols-2 gap-3 bg-muted/30 p-4 rounded-2xl border">
-                      {DISPATCH_HELPERS.map((h, idx) => {
+                      {helpers.map((h, idx) => {
                         const isChecked = selectedHelpers.includes(h);
                         return (
                           <label key={idx} className="flex items-center gap-3 cursor-pointer p-1 hover:bg-muted/40 rounded-lg">

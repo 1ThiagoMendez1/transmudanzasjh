@@ -27,7 +27,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getSession } from "@/app/actions/auth";
 import { getAllActiveJourneys, getNodesByJourney, ActiveJourney, JourneyNode } from "@/lib/routes";
-import { supabase } from "@/lib/supabase";
+import {uploadFile,operation} from "@/lib/api";
+import {addExpenseToJourney} from "@/lib/routes";
 
 type EventType = "llegada_origen" | "cargando" | "en_ruta" | "parada_tecnica" | "novedad" | "llegada_destino" | "descargando";
 
@@ -193,30 +194,7 @@ export default function RutasConductor() {
     if (!selectedTypeDef) return;
 
     try {
-      let finalPhotoUrl = null;
-
-      if (photo) {
-        toast({ title: "Subiendo imagen...", description: "Por favor espera." });
-        const fileExt = photo.name.split('.').pop() || 'jpg';
-        const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-        const filePath = `${activeRoute.id}/${fileName}`;
-
-        const { error: uploadError, data } = await supabase.storage
-          .from('evidencias')
-          .upload(filePath, photo);
-
-        if (uploadError) {
-          console.error("Error uploading photo:", uploadError);
-          toast({ title: "Advertencia", description: "El evento se guardará pero la foto no pudo subirse.", variant: "destructive" });
-        } else if (data) {
-          const { data: publicUrlData } = supabase.storage
-            .from('evidencias')
-            .getPublicUrl(filePath);
-          
-          finalPhotoUrl = publicUrlData.publicUrl;
-        }
-      }
-
+      const finalPhotoUrl=photo ? await uploadFile('journey',activeRoute.id,'photo',photo) : null;
       const isRouteRequest = eventType === 'nueva_ruta';
 
       const newNode = {
@@ -244,7 +222,7 @@ export default function RutasConductor() {
         }
       };
 
-      await supabase.from('journey_nodes').insert([newNode]);
+      await operation('journey-event',{id:activeRoute.id,type:newNode.type,label:newNode.label,details:newNode.details});
       
       const newNodes = await getNodesByJourney(activeRoute.id);
       setEvents(newNodes.filter(n => n.status !== 'pending_approval' && n.status !== 'rejected').reverse());
@@ -293,80 +271,12 @@ export default function RutasConductor() {
     }
 
     try {
-      let finalPhotoUrl = null;
-
-      if (expensePhoto) {
-        toast({ title: "Subiendo evidencia...", description: "Por favor espera." });
-        const fileExt = expensePhoto.name.split('.').pop() || 'jpg';
-        const fileName = `exp_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-        const filePath = `${activeRoute.id}/${fileName}`;
-
-        const { error: uploadError, data } = await supabase.storage
-          .from('evidencias')
-          .upload(filePath, expensePhoto);
-
-        if (uploadError) {
-          console.error("Error uploading photo:", uploadError);
-          toast({ title: "Advertencia", description: "El gasto se guardará pero la foto no pudo subirse.", variant: "destructive" });
-        } else if (data) {
-          const { data: publicUrlData } = supabase.storage
-            .from('evidencias')
-            .getPublicUrl(filePath);
-          
-          finalPhotoUrl = publicUrlData.publicUrl;
-        }
-      }
-
-      const amountNum = parseInt(expenseAmount, 10);
-      const newNode = {
-        journey_id: activeRoute.id,
-        node_id: `exp-${Date.now()}`,
-        type: 'expense',
-        label: expenseLabel,
-        time_str: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        status: 'completed',
-        sequence_order: Date.now(),
-        details: {
-          description: expenseNote,
-          photoUrl: finalPhotoUrl,
-          photosCount: finalPhotoUrl ? 1 : 0,
-          amount: amountNum
-        }
-      };
-
-      await supabase.from('journey_nodes').insert([newNode]);
-      
-      const currentSpentStr = activeRoute.spent || "$0";
-      const currentSpent = parseInt(currentSpentStr.replace(/[^\d-]/g, '') || '0', 10);
-      const newSpent = currentSpent + amountNum;
-
-      const currentFundStr = activeRoute.fund || "$0";
-      const currentFund = parseInt(currentFundStr.replace(/[^\d-]/g, '') || '0', 10);
-      const newFund = currentFund - amountNum;
-
-      await supabase.from('active_journeys').update({ 
-        spent: `$${newSpent.toLocaleString('es-CO')}`,
-        fund: `$${newFund.toLocaleString('es-CO')}`
-      }).eq('id', activeRoute.id);
-      
-      // Also register in expenses table
-      await supabase.from('expenses').insert([{
-        journey_id: activeRoute.id,
-        amount: amountNum,
-        description: expenseNote,
-        category: expenseLabel
-      }]);
-
+      const photoUrl=expensePhoto ? await uploadFile('journey',activeRoute.id,'photo',expensePhoto) : null;
+      const amountNum=Number(expenseAmount);
+      setActiveRoute(await addExpenseToJourney(activeRoute.id,expenseLabel,amountNum,expenseNote,photoUrl));
       const newNodes = await getNodesByJourney(activeRoute.id);
       setEvents(newNodes.filter(n => n.status !== 'pending_approval' && n.status !== 'rejected').reverse());
       
-      // Update local state for activeRoute to reflect new spent and fund
-      setActiveRoute(prev => prev ? { 
-        ...prev, 
-        spent: `$${newSpent.toLocaleString('es-CO')}`,
-        fund: `$${newFund.toLocaleString('es-CO')}`
-      } : null);
-
       setIsExpenseModalOpen(false);
       setExpenseLabel("");
       setExpenseAmount("");
@@ -388,20 +298,7 @@ export default function RutasConductor() {
     setIsConfirmFinishOpen(false);
     
     try {
-      const finalEvent = {
-        journey_id: activeRoute.id,
-        node_id: `ev-${Date.now()}`,
-        type: 'closure',
-        label: "Ruta Finalizada",
-        time_str: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        status: 'completed',
-        sequence_order: Date.now(),
-        details: { description: "Ruta completada exitosamente." }
-      };
-      
-      await supabase.from('journey_nodes').insert([finalEvent]);
-      await supabase.from('active_journeys').update({ status: 'Finalizado' }).eq('id', activeRoute.id);
-      
+      await operation('journey-finish',{id:activeRoute.id});
       setRouteFinished(true);
 
       toast({

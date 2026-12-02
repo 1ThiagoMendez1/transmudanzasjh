@@ -17,6 +17,7 @@ export async function journeyOperation(action:string,body:Record<string,unknown>
    requireRole(user,'administrador');const j=route.parse(body);
    return transaction(async c=>{const driver=(await c.query("SELECT id FROM system_users WHERE lower(name)=lower($1) AND role='conductor' AND status='Activo'",[j.driver])).rows[0];if(!driver)fail(400,'Selecciona un conductor con cuenta activa');
     await c.query('INSERT INTO journeys(id,driver_id,driver,truck,origin,destination,fund,helpers,quote_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[j.id,driver.id,j.driver,j.truck,j.origin,j.destination,j.fund,j.helpers,j.quoteId]);
+    if(j.quoteId)await c.query("UPDATE quotes SET status='Aceptada' WHERE id=$1 AND NOT locked",[j.quoteId]);
     await addNode(c,j.id,{type:'start',label:'Origen',status:'completed',details:{address:j.origin}},'1');await addNode(c,j.id,{type:'loading',label:'Cargue inicial',status:'current'},'2');await addNode(c,j.id,{type:'delivery',label:'Destino',time:'Por definir',status:'pending',isOriginalFinal:true,details:{address:j.destination}},'3');return j.id;});
  }
  if(action==='expense-list'){requireRole(user,'administrador','contador');return (await db.query("SELECT *,amount::float8 AS amount,expense_date AS date FROM expenses ORDER BY expense_date DESC")).rows;}

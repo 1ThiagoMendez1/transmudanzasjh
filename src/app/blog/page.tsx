@@ -1,5 +1,6 @@
 "use client";
 
+import {marketingImage} from '@/lib/marketing-image';
 import React, { useState, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { 
@@ -33,7 +34,7 @@ export default function BlogPostPage() {
       <section className="relative h-[60vh] min-h-[500px] flex items-end justify-center overflow-hidden pb-16">
         <motion.div style={{ y }} className="absolute inset-0 z-0">
           <Image 
-            src="https://images.unsplash.com/photo-1518481612222-68bbe828ecd1?q=80&w=2070&auto=format&fit=crop"
+            src={marketingImage("https://images.unsplash.com/photo-1518481612222-68bbe828ecd1?q=80&w=2070&auto=format&fit=crop")}
             alt="Checklist de Mudanza"
             fill
             className="object-cover opacity-80"
@@ -78,7 +79,7 @@ export default function BlogPostPage() {
           <div className="flex items-center justify-between pb-8 mb-8 border-b border-gray-100">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-full overflow-hidden bg-slate-100 relative shadow-sm">
-                <Image src="https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=200&auto=format&fit=crop" alt="Author" fill className="object-cover" />
+                <Image src={marketingImage("https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=200&auto=format&fit=crop")} alt="Author" fill className="object-cover" />
               </div>
               <div>
                 <p className="font-black text-slate-800">Equipo Transmudanzas JH</p>

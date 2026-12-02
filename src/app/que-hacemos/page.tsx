@@ -1,5 +1,6 @@
 "use client";
 
+import {marketingImage} from '@/lib/marketing-image';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
@@ -38,7 +39,7 @@ export default function QueHacemosPage() {
       subtitle: "Seguro",
       icon: Key,
       description: "Te ofrecemos un servicio de bodegaje personalizado, ideal para resguardar tu mudanza durante el tiempo que necesites. Contamos con estrictos estándares de almacenamiento que garantizan la seguridad y conservación de tus pertenencias, evitando cualquier tipo de daño.",
-      image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&q=80",
+      image: marketingImage("https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&q=80"),
       color: "from-purple-500 to-indigo-600",
       bgLight: "bg-purple-50",
       iconColor: "text-purple-600"
@@ -48,7 +49,7 @@ export default function QueHacemosPage() {
       subtitle: "Empaque de alta calidad",
       icon: Package,
       description: "Tu mudanza merece el máximo cuidado por eso usamos materiales de embalaje de alta calidad —como vinipel, burbuja, cartón corrugado y cajas plásticas que puedes alquilar en cualquier momento— para proteger tus pertenencias. Añadimos protección extra con mantas y cobijas. ¡Así garantizamos que todo llegue impecable!",
-      image: "https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&q=80",
+      image: marketingImage("https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&q=80"),
       color: "from-blue-500 to-cyan-500",
       bgLight: "bg-blue-50",
       iconColor: "text-blue-600"
@@ -58,7 +59,7 @@ export default function QueHacemosPage() {
       subtitle: "Servicio puerta a puerta",
       icon: Truck,
       description: "Sabemos que al enviar correspondencia, el cuidado y la puntualidad son clave. Por eso, te ofrecemos un servicio puerta a puerta confiable, ideal tanto para envíos pequeños como para grandes superficies y eventos corporativos. Cumplimos con todas las condiciones y garantizamos tiempos de entrega.",
-      image: "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&q=80",
+      image: marketingImage("https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&q=80"),
       color: "from-emerald-500 to-teal-500",
       bgLight: "bg-emerald-50",
       iconColor: "text-emerald-600"
@@ -68,7 +69,7 @@ export default function QueHacemosPage() {
       subtitle: "Técnicas especializadas",
       icon: Building,
       description: "Cada traslado es único y requiere una atención personalizada. Ofrecemos el servicio de movimiento de muebles por fachada para aquellos objetos que no alcancen a pasar por puertas, escaleras o ascensores. Realizamos el traslado de forma segura a través de ventanas o balcones.",
-      image: "https://images.unsplash.com/photo-1541888001859-994c502b48d9?auto=format&fit=crop&q=80",
+      image: marketingImage("https://images.unsplash.com/photo-1541888001859-994c502b48d9?auto=format&fit=crop&q=80"),
       color: "from-orange-500 to-red-500",
       bgLight: "bg-orange-50",
       iconColor: "text-orange-600"
@@ -85,7 +86,7 @@ export default function QueHacemosPage() {
       <section className="relative min-h-[70vh] flex flex-col items-center justify-center overflow-hidden pt-32 pb-40">
         <div className="absolute inset-0">
           <img 
-            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80" 
+            src={marketingImage("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80")} 
             alt="Mudanzas" 
             className="w-full h-full object-cover"
           />
@@ -176,7 +177,7 @@ export default function QueHacemosPage() {
 
       {/* CTA Section */}
       <section className="py-24 relative overflow-hidden bg-primary mt-12">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1574359411659-15573a27fd0c?auto=format&fit=crop&q=80')] opacity-10 bg-cover bg-center" />
+        <div className="absolute inset-0 bg-[url('/loading_truck.png')] opacity-10 bg-cover bg-center" />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/50 to-transparent" />
         
         <div className="max-w-4xl mx-auto px-6 relative z-10 text-center space-y-10">

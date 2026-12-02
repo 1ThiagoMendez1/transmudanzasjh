@@ -1,5 +1,6 @@
 "use client";
 
+import {marketingImage} from '@/lib/marketing-image';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -41,25 +42,25 @@ export default function ParaTuEmpresaPage() {
       title: "Asesoría Completa", 
       desc: "Evaluamos las necesidades de tu empresa para diseñar una estrategia de traslado a la medida, optimizando recursos y tiempos.",
       icon: <Target size={32} />,
-      img: "https://images.unsplash.com/photo-1556761175-5973dc0f32b7?q=80&w=2070&auto=format&fit=crop"
+      img: marketingImage("https://images.unsplash.com/photo-1556761175-5973dc0f32b7?q=80&w=2070&auto=format&fit=crop")
     },
     { 
       title: "Planificación Estratégica", 
       desc: "Cronogramas milimétricos diseñados para reducir a cero el tiempo de inactividad operativo durante la mudanza corporativa.",
       icon: <Clock size={32} />,
-      img: "https://images.unsplash.com/photo-1504384764586-bb4cdc1707b0?q=80&w=2070&auto=format&fit=crop"
+      img: marketingImage("https://images.unsplash.com/photo-1504384764586-bb4cdc1707b0?q=80&w=2070&auto=format&fit=crop")
     },
     { 
       title: "Respaldo Especializado", 
       desc: "Ingenieros y técnicos expertos en desconexión, traslado y reconexión de servidores y equipos de alta sensibilidad.",
       icon: <ShieldCheck size={32} />,
-      img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop"
+      img: marketingImage("https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop")
     },
     { 
       title: "Montaje Integral", 
       desc: "Entregamos tus nuevas instalaciones listas para operar. Armado de estaciones de trabajo, salas de juntas y redes.",
       icon: <Building2 size={32} />,
-      img: "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"
+      img: marketingImage("https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop")
     },
   ];
 
@@ -67,25 +68,25 @@ export default function ParaTuEmpresaPage() {
     {
       title: "Mobiliario Corporativo",
       desc: "Estaciones de trabajo, salas de juntas y sillería ergonómica con protección de grado industrial.",
-      img: "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?q=80&w=2069&auto=format&fit=crop",
+      img: marketingImage("https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?q=80&w=2069&auto=format&fit=crop"),
       span: "col-span-1 md:col-span-2 row-span-2"
     },
     {
       title: "Data Centers",
       desc: "Servidores y racks con embalaje antiestático y climatizado.",
-      img: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=2034&auto=format&fit=crop",
+      img: marketingImage("https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=2034&auto=format&fit=crop"),
       span: "col-span-1 row-span-1"
     },
     {
       title: "Archivo y Documentos",
       desc: "Gestión documental con cadena de custodia garantizada.",
-      img: "https://images.unsplash.com/photo-1581337204873-ef36aa186caa?q=80&w=1995&auto=format&fit=crop",
+      img: marketingImage("https://images.unsplash.com/photo-1581337204873-ef36aa186caa?q=80&w=1995&auto=format&fit=crop"),
       span: "col-span-1 row-span-1"
     },
     {
       title: "Material Publicitario",
       desc: "Stands, pendones y vitrinas para tus eventos con cuidado extremo.",
-      img: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=2070&auto=format&fit=crop",
+      img: marketingImage("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=2070&auto=format&fit=crop"),
       span: "col-span-1 md:col-span-3 row-span-1"
     }
   ];
@@ -100,7 +101,7 @@ export default function ParaTuEmpresaPage() {
       <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <Image 
-            src="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"
+            src={marketingImage("https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop")}
             alt="Corporate Office Background"
             fill
             className="object-cover scale-105"
@@ -146,7 +147,7 @@ export default function ParaTuEmpresaPage() {
             <div className="absolute inset-0 bg-white/10 rounded-[2.5rem] transform rotate-3" />
             <div className="relative h-full w-full rounded-[2.5rem] overflow-hidden border border-white/20 shadow-2xl transform -rotate-2 hover:rotate-0 transition-transform duration-500">
               <Image 
-                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=2070&auto=format&fit=crop"
+                src={marketingImage("https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=2070&auto=format&fit=crop")}
                 alt="Corporate Team"
                 fill
                 className="object-cover"
@@ -315,7 +316,7 @@ export default function ParaTuEmpresaPage() {
 
       {/* CTA Section */}
       <section className="py-24 relative overflow-hidden bg-primary mt-12">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1497366216548-37526070297c?q=80')] opacity-10 bg-cover bg-center mix-blend-overlay" />
+        <div className="absolute inset-0 bg-[url('/loading_truck.png')] opacity-10 bg-cover bg-center mix-blend-overlay" />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/50 to-transparent" />
         
         <div className="max-w-4xl mx-auto px-6 relative z-10 text-center space-y-10">

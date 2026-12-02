@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import {operation} from './api';
 
 export interface FleetVehicle {
   id?: string;
@@ -10,35 +10,7 @@ export interface FleetVehicle {
   status?: string;
 }
 
-export async function getFleet(): Promise<FleetVehicle[]> {
-  const { data, error } = await supabase.from('fleet').select('*').order('created_at', { ascending: false });
-  if (error) {
-    console.error('Error fetching fleet:', error);
-    return [];
-  }
-  return data;
-}
-
-export async function createFleetVehicle(vehicle: FleetVehicle): Promise<void> {
-  const { error } = await supabase.from('fleet').insert([vehicle]);
-  if (error) {
-    console.error('Error creating fleet vehicle:', error);
-    throw new Error('No se pudo registrar el vehículo');
-  }
-}
-
-export async function updateFleetVehicle(id: string, updates: Partial<FleetVehicle>): Promise<void> {
-  const { error } = await supabase.from('fleet').update(updates).eq('id', id);
-  if (error) {
-    console.error('Error updating fleet vehicle:', error);
-    throw new Error('No se pudo actualizar el vehículo');
-  }
-}
-
-export async function deleteFleetVehicle(id: string): Promise<void> {
-  const { error } = await supabase.from('fleet').delete().eq('id', id);
-  if (error) {
-    console.error('Error deleting fleet vehicle:', error);
-    throw new Error('No se pudo eliminar el vehículo');
-  }
-}
+export function getFleet(){return operation<FleetVehicle[]>('catalog-list',{collection:'fleet'});}
+export function createFleetVehicle(data:FleetVehicle){return operation<FleetVehicle>('catalog-create',{collection:'fleet',data});}
+export function updateFleetVehicle(id:string,data:Partial<FleetVehicle>){return operation('catalog-update',{collection:'fleet',id,data});}
+export function deleteFleetVehicle(id:string){return operation('catalog-delete',{collection:'fleet',id});}

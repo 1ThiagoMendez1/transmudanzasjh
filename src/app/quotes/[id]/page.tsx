@@ -126,7 +126,7 @@ export default function QuoteAdminDetailPage() {
           <div className="p-4 border-b bg-muted/20 flex justify-between items-center">
             <h2 className="font-bold">Chat con Cliente</h2>
             <div className="text-xs text-muted-foreground bg-background px-3 py-1 rounded-full border">
-              Código Secreto: <span className="font-mono font-bold text-foreground">{quote.secretCode}</span>
+              Código de cotización: <span className="font-mono font-bold text-foreground">{quote.id}</span>
             </div>
           </div>
           

@@ -64,9 +64,9 @@ export function PublicNavigation({ scrolled }: { scrolled: boolean }) {
           
           {/* Dropdown Hablemos */}
           <div className="relative group/nav">
-            <a href="/#contacto" className="relative flex items-center gap-1 py-3 px-4 -ml-4 group-hover/nav:bg-[#9b59b6] transition-colors rounded-t-sm">
+            <Link href="/#contacto" className="relative flex items-center gap-1 py-3 px-4 -ml-4 group-hover/nav:bg-[#9b59b6] transition-colors rounded-t-sm">
               Hablemos <ChevronDown size={14} className="group-hover/nav:rotate-180 transition-transform duration-300" />
-            </a>
+            </Link>
             <div className="absolute top-full left-[-16px] w-64 bg-[#5e3c79] text-white shadow-xl opacity-0 pointer-events-none group-hover/nav:opacity-100 group-hover/nav:pointer-events-auto transition-all duration-300 rounded-b-md rounded-tr-md overflow-hidden z-50">
               <Link href="/faq" className="block px-6 py-4 hover:bg-[#7b4d9e] transition-colors text-sm font-medium">FAQ</Link>
               <Link href="/trabaja-con-nosotros" className="block px-6 py-4 hover:bg-[#7b4d9e] transition-colors text-sm font-medium">Trabaja con nosotros</Link>

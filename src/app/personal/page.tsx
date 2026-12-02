@@ -31,7 +31,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { getStaff, createStaffMember, StaffMember } from '@/lib/staff';
-import { createUser } from '@/lib/users';
+
 import { useToast } from '@/hooks/use-toast';
 
 export default function PersonalDashboard() {
@@ -113,12 +113,8 @@ export default function PersonalDashboard() {
         ? `${names[0]}.${names[1]}@transmudanzas.com` 
         : `${names[0]}@transmudanzas.com`;
       
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$*';
-      let password = '';
-      for (let i = 0; i < 8; i++) {
-        password += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      
+      const password = crypto.randomUUID().replaceAll('-', '');
+
       let systemRole: 'ayudante' | 'conductor' | 'administrador' | 'contador' = 'ayudante';
       const r = selectedStaff.role.toLowerCase();
       if (r.includes('conductor')) systemRole = 'conductor';

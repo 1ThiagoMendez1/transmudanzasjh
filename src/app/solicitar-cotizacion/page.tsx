@@ -1,5 +1,6 @@
 "use client";
 
+import {uploadFile} from '@/lib/api';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { toast } from '@/hooks/use-toast';
 import Link from 'next/link';
 
 export default function RequestQuotePage() {
+  const [photos,setPhotos]=useState<File[]>([]);
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
@@ -51,9 +53,11 @@ export default function RequestQuotePage() {
         clientDocument: formData.clientDocument,
         clientPhone: formData.clientPhone,
         description: formData.description,
-        photos: [] // mock photos
+        photos: []
       });
       setResult(res);
+      try { for(const photo of photos) await uploadFile('quote',res.id,'photo',photo); }
+      catch { toast({variant:'destructive',title:'Solicitud recibida',description:'Una foto quedó pendiente. Puedes adjuntarla desde tu portal.'}); }
       setStep(5); // Success step
     } catch (error) {
       toast({
@@ -271,9 +275,9 @@ export default function RequestQuotePage() {
 
                 <div className="border-2 border-dashed border-primary/30 rounded-2xl p-8 text-center bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer">
                   <Camera className="mx-auto text-primary/50 mb-4" size={48} />
-                  <p className="font-medium text-foreground">Haz clic o arrastra tus fotos aquí</p>
+                  <p className="font-medium text-foreground">Selecciona las fotos de tu mudanza</p>
                   <p className="text-xs text-muted-foreground mt-2">Soporta JPG, PNG (Max 5MB)</p>
-                  <Button variant="secondary" className="mt-4 rounded-xl">Seleccionar Archivos</Button>
+                  <input aria-label="Fotos de la mudanza" type="file" multiple accept="image/jpeg,image/png" onChange={e=>setPhotos(Array.from(e.target.files || []))}/>
                 </div>
 
                 <div className="flex gap-4 mt-4">

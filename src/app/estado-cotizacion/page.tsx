@@ -28,14 +28,14 @@ export default function QuoteStatusPage() {
       toast({
         variant: "destructive",
         title: "Datos requeridos",
-        description: "Ingresa tu número de cotización y código secreto."
+        description: "Ingresa tu número de cotización y documento de identidad."
       });
       return;
     }
 
     setLoading(true);
     try {
-      const result = await getQuoteByCredentials(credentials.id.toUpperCase(), credentials.secretCode.toUpperCase());
+      const result = await getQuoteByCredentials(credentials.id.toUpperCase(), credentials.secretCode.trim());
       if (result) {
         setQuote(result);
         toast({
@@ -96,7 +96,7 @@ export default function QuoteStatusPage() {
                   
                   <div className="space-y-2">
                     <Label className="text-base flex items-center justify-between">
-                      Código Secreto
+                      Documento de identidad
                     </Label>
                     <Input 
                       type="text"
