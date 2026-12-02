@@ -1,6 +1,7 @@
+import {promisify} from "node:util";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { assertTestStack, apiSession, base, quoteData } from "./fixture.mjs";
 test(
   "SQL rows, Redis session and S3 bytes persist across QA container recreation",
@@ -20,7 +21,7 @@ test(
     );
     assert.equal(response.status, 201);
     const { url } = await response.json();
-    execFileSync(
+    await promisify(execFile)(
       "docker",
       [
         "compose",
@@ -36,7 +37,7 @@ test(
         "--wait-timeout",
         "150",
       ],
-      { stdio: "pipe", timeout: 180000 },
+      {  timeout: 180000 },
     );
     await assertTestStack();
     const detail = await client.send("quote-detail", { id: q.id });

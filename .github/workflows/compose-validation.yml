@@ -20,9 +20,12 @@ jobs:
       - run: npm ci
       - run: npm run lint && npm run typecheck
       - run: node scripts/setup-env.mjs .env.test
-      - run: docker compose --env-file .env.test -p transmudanzasjh-qa up -d --build --wait --wait-timeout 180
+      - id: stack
+        run: docker compose --env-file .env.test -p transmudanzasjh-qa up -d --build --wait --wait-timeout 180
       - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
+        run: npx playwright install --with-deps chromium
+      - if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
+        run: npm run test:e2e
       - if: always()
         run: docker compose --env-file .env.test -p transmudanzasjh-qa ps -a

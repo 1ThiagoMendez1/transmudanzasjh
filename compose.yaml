@@ -73,6 +73,11 @@ services:
       retries: 12
   proxy:
     image: caddy:2-alpine
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 4s
+      timeout: 3s
+      retries: 20
     restart: unless-stopped
     ports: ["127.0.0.1:${PROXY_PORT:-8080}:80"]
     volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro"]
