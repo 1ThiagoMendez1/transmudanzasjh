@@ -59,7 +59,7 @@ export default function ClientPortalDashboard() {
       }
       setQuote(data);
     } catch (e) {
-      toast({ variant: "destructive", title: "Error", description: "No se pudo cargar la información." });
+      router.replace('/portal-cliente');
     } finally {
       setLoading(false);
     }
@@ -232,8 +232,8 @@ export default function ClientPortalDashboard() {
                 ) : (
                   <UploadCloud className="text-secondary mb-2" size={24} />
                 )}
-                <span className="text-sm font-medium text-secondary">Subir archivo (.pdf, .doc)</span>
-                <input type="file" className="hidden" onChange={handleDocumentUpload} disabled={uploadingDoc} />
+                <span className="text-sm font-medium text-secondary">Subir documento (PDF)</span>
+                <input type="file" accept="application/pdf" className="hidden" onChange={handleDocumentUpload} disabled={uploadingDoc} />
               </label>
 
               {(quote.documents || []).length > 0 && (
@@ -241,7 +241,7 @@ export default function ClientPortalDashboard() {
                   {quote.documents?.map((doc) => (
                     <div key={doc.id} className="flex items-center gap-2 text-sm p-2 bg-muted/50 rounded-lg">
                       <FileText size={16} className="text-muted-foreground shrink-0"/>
-                      <span className="truncate flex-1">{doc.name}</span>
+                      <a href={doc.url} className="truncate flex-1 underline" download>{doc.name}</a>
                     </div>
                   ))}
                 </div>

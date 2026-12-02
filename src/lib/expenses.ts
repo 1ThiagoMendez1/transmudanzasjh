@@ -1,4 +1,4 @@
-import {operation} from './api';
+import { operation } from "./api";
 
 export interface Expense {
   id?: string;
@@ -9,5 +9,9 @@ export interface Expense {
   expense_date?: string;
 }
 
-export function getExpenses(){return operation<Expense[]>('expense-list');}
-export function createExpense(data:Expense){return operation('expense-create',{...data,id:data.journey_id});}
+export function getExpenses() {
+  return operation<Expense[]>("expense-list");
+}
+export function createExpense(data: Expense) {
+  return operation("expense-create", { ...data, id: data.journey_id });
+}

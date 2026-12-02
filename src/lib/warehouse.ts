@@ -1,4 +1,4 @@
-import {operation} from './api';
+import { operation } from "./api";
 
 export interface InventoryItemDetail {
   name: string;
@@ -26,5 +26,14 @@ export interface InventoryItem {
   created_at?: string;
 }
 
-export function getInventory(){return operation<InventoryItem[]>('catalog-list',{collection:'warehouse'});}
-export function createInventoryItem(data:Omit<InventoryItem,'id'>){return operation<InventoryItem>('catalog-create',{collection:'warehouse',data});}
+export function getInventory() {
+  return operation<InventoryItem[]>("catalog-list", {
+    collection: "warehouse",
+  });
+}
+export function createInventoryItem(data: Omit<InventoryItem, "id">) {
+  return operation<InventoryItem>("catalog-create", {
+    collection: "warehouse",
+    data,
+  });
+}
