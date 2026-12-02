@@ -39,7 +39,7 @@ services:
       - |
         umask 077
         printf '{"identities":[{"name":"app","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List"]}]}' "$$AWS_ACCESS_KEY_ID" "$$AWS_SECRET_ACCESS_KEY" >/tmp/s3.json
-        exec weed server -ip=storage -dir=/data -volume.max=4 -volumeSizeLimitMB=512 -s3 -s3.port=8333 -s3.config=/tmp/s3.json
+        exec weed server -ip=storage -dir=/data -volume.max=4 -master.volumeSizeLimitMB=512 -s3 -s3.port=8333 -s3.config=/tmp/s3.json
     volumes: [files:/data]
   migrate:
     build: {context: ., target: operations}
