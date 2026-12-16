@@ -1,31 +1,22 @@
-# Operación
+# Operación y Dokploy
 
-## Compose existente de Dokploy
+## Despliegue
 
-1. En el VPS `vmi3552115`, abre el Compose **transmudanzasjh-transmudanzasjh-zlkk72**. Conserva su nombre y su servidor para reutilizar los volúmenes de ese proyecto.
-2. En **General → Source**, elige **GitHub** y selecciona la cuenta con acceso a `1ThiagoMendez1/transmudanzasjh`, rama `codex/postgresql-redis-compose`, ruta **./compose.yaml**. Como alternativa, el proveedor **Git** acepta `https://github.com/1ThiagoMendez1/transmudanzasjh.git` con la misma rama y ruta. Guarda.
-3. En **Environment**, carga de manera privada los pares de `/workspace/transmudanzasjh/.env` correspondientes al despliegue. Conserva exactamente los valores existentes de PostgreSQL, S3 y sesión. No uses el archivo de QA. Los nombres están en `.env.example`. El archivo del checkout y el entorno guardado de Dokploy son independientes.
-4. Para uso local conserva `PROXY_PORT=8080`, `APP_URL=http://127.0.0.1:8080`, `APP_ENV=production` y `COOKIE_SECURE=false`. Solo el servicio `proxy` publica un puerto del host en loopback. Desactiva cualquier opción que publique puertos de servicios adicionales o cambie los nombres de volúmenes.
-5. Pulsa **Deploy**. Comprueba en los logs el éxito de `migrate` y el arranque de `app` y `proxy`. Nunca ejecutes dos despliegues simultáneos con el mismo nombre de proyecto. Verifica la URL de salud y abre el login.
-6. Para publicar un dominio, configura DNS hacia este VPS, agrega el dominio al servicio **proxy**, puerto interno **80**, y habilita HTTPS con el certificado de Dokploy. Antes de aceptar usuarios, cambia `APP_URL` al origen HTTPS exacto sin barra final y `COOKIE_SECURE=true`, despliega otra vez y valida el login desde ese dominio.
+1. Crea un servicio Docker Compose en Dokploy con repositorio `1ThiagoMendez1/transmudanzasjh`, rama `codex/postgresql-redis-compose` y ruta `./compose.dokploy.yaml`.
+2. Usa Docker Compose, activa el aislamiento de red y configura el dominio en el servicio `proxy`, puerto interno 80. Configura DNS y HTTPS en Dokploy.
+3. En Environment agrega `POSTGRES_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `SESSION_SECRET`, `APP_URL`, `COOKIE_SECURE=true` y `APP_ENV=production`. Usa secretos aleatorios distintos de al menos 32 bytes. `APP_URL` debe ser el origen HTTPS exacto, sin barra final. `GEMINI_API_KEY` y `GEMINI_MODEL` son opcionales.
+4. Despliega y revisa el resultado de `migrate`, la salud de `app` y `proxy` y la ruta `/api/health`. Crea el administrador siguiendo el procedimiento del README desde un entorno privado con acceso al proyecto Compose.
+5. Conserva el nombre del proyecto, los volúmenes y los secretos en cada actualización. Cambiar la contraseña en Environment por sí sola no cambia las credenciales de PostgreSQL ya inicializadas.
 
-Para entrar desde otra máquina mientras el origen es local, abre un túnel SSH con un usuario autorizado y usa el mismo puerto local que figura en APP_URL:
-
-```sh
-ssh -N -L 8080:127.0.0.1:8080 USUARIO@HOST_DEL_VPS
-```
-
-En el navegador abre http://127.0.0.1:8080/login. Usa http://127.0.0.1:8080/portal-cliente para entrar con el código de cotización y el documento del cliente. Para una cuenta administrativa nueva usa el CLI del README y el nombre de proyecto de Dokploy.
+El Compose de Dokploy no publica puertos del host. La variante local usa loopback. Si cambias `compose.yaml`, ejecuta `node scripts/sync-dokploy.mjs` y versiona ambos archivos.
 
 ## Servicios y datos
 
-- `postgres` usa el volumen `db`. El servicio `migrate` ejecuta los SQL ordenados por versión dentro de transacciones, comprueba su SHA-256 y serializa migraciones concurrentes con un bloqueo.
-- `redis` persiste en `cache`; las sesiones expiran a las ocho horas. El reporte agregado se conserva 15 segundos.
-- `storage` mantiene datos y metadatos en `files`. La aplicación autoriza cada lectura y escritura. Los identificadores opacos de los archivos apuntan a una cotización o ruta. El límite de archivo es 5 MiB.
-- Los servicios internos comparten la red privada del proyecto. Habilitar acceso público solo requiere el proxy. Conserva los tres volúmenes y sus secretos. Un respaldo recuperable debe cubrir la base, los objetos, el metadato del filer y la configuración. La ejecución en un solo VPS no proporciona redundancia.
-- Para crear una nueva migración añade otro archivo como `migrations/002_cambio.sql`. Conserva los SQL ya aplicados.
-- Los gastos de ruta escriben movimiento, evento y saldos en una transacción. Las rutas con gastos o evidencias conservan sus referencias. La guía pública muestra el estado y el avance; el portal autenticado gestiona mensajes y archivos.
-- Para activar IA configura `GEMINI_API_KEY` en el servidor y, si lo deseas, `GEMINI_MODEL`. La operación logística funciona sin clave. Las imágenes de marketing usan el recurso local de respaldo por defecto.
+- PostgreSQL usa el volumen `db`. Las migraciones SQL se aplican en transacciones y verifican su SHA-256.
+- Redis persiste en `cache` y mantiene sesiones y límites de solicitudes.
+- SeaweedFS mantiene objetos y metadatos en `files`. Los archivos se autorizan desde la aplicación.
+- Realiza respaldos de PostgreSQL, archivos, metadatos y configuración. Prueba su restauración en un entorno separado. Un solo VPS carece de redundancia.
+- La base inicia vacía. Para recuperar datos de Supabase se requiere una exportación y conciliación independiente.
 
 ## Pruebas aisladas
 
@@ -43,14 +34,3 @@ npm run test:e2e
 ```
 
 El Dockerfile compila en modo producción y comprueba los tipos. Usa `npx playwright install --with-deps chromium` en una máquina de pruebas que necesite bibliotecas del sistema. También puedes indicar `PLAYWRIGHT_CHROMIUM_EXECUTABLE` para un Chromium ya instalado. Para detener QA y conservar sus volúmenes, usa `docker compose --env-file .env.test -p transmudanzasjh-qa stop`.
-
-## Comprobaciones en el VPS
-
-```sh
-cd /workspace/transmudanzasjh
-docker compose -p transmudanzasjh-transmudanzasjh-zlkk72 ps -a
-docker compose -p transmudanzasjh-transmudanzasjh-zlkk72 logs --tail=25 migrate app proxy
-curl -fsS http://127.0.0.1:8080/api/health
-```
-
-Salud devuelve HTTP 200 cuando PostgreSQL, Redis y el bucket S3 responden. La prueba de carga y descarga compara los bytes del archivo; una respuesta de salud por sí sola no verifica escrituras.

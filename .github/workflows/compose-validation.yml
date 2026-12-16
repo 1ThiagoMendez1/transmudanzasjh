@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run lint && npm run typecheck
       - run: node scripts/setup-env.mjs .env.test
+      - run: node scripts/sync-dokploy.mjs --check && docker compose --env-file .env.test -f compose.dokploy.yaml config -q
       - id: stack
         run: docker compose --env-file .env.test -p transmudanzasjh-qa up -d --build --wait --wait-timeout 180
       - run: npm test

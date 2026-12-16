@@ -15,14 +15,36 @@ import { quoteOperation } from "@/server/quotes";
 import { journeyOperation } from "@/server/journeys";
 import { catalog } from "@/server/catalog";
 import { createUser } from "@/server/users";
+async function readLimitedText(req: Request, maximum: number) {
+  const declared = req.headers.get("content-length");
+  if (declared && Number(declared) > maximum) fail(413, "Solicitud demasiado grande");
+  const reader = req.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maximum) {
+        await reader.cancel();
+        fail(413, "Solicitud demasiado grande");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks));
+}
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ action: string }> },
 ) {
   try {
     sameOrigin(req);
-    const raw = await req.text();
-    if (raw.length > 100000) fail(413, "Solicitud demasiado grande");
+    const raw = await readLimitedText(req, 100000);
     let parsed;
     try {
       parsed = JSON.parse(raw);
