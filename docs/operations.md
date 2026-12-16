@@ -4,7 +4,7 @@
 
 1. Crea un servicio Docker Compose en Dokploy con repositorio `1ThiagoMendez1/transmudanzasjh`, rama `codex/postgresql-redis-compose` y ruta `./compose.dokploy.yaml`.
 2. Usa Docker Compose, activa el aislamiento de red y configura el dominio en el servicio `proxy`, puerto interno 80. Configura DNS y HTTPS en Dokploy.
-3. En Environment agrega `POSTGRES_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `SESSION_SECRET`, `APP_URL`, `COOKIE_SECURE=true` y `APP_ENV=production`. Usa secretos aleatorios distintos de al menos 32 bytes. `APP_URL` debe ser el origen HTTPS exacto, sin barra final. `GEMINI_API_KEY` y `GEMINI_MODEL` son opcionales.
+3. En Environment agrega `POSTGRES_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `SESSION_SECRET`, `APP_URL`, `COOKIE_SECURE=true` y `APP_ENV=production`. Usa secretos aleatorios distintos de al menos 32 bytes. Las dos claves S3 deben ser hexadecimales, por ejemplo generadas con `openssl rand -hex 32`. `APP_URL` debe ser el origen HTTPS exacto, sin barra final. `GEMINI_API_KEY` y `GEMINI_MODEL` son opcionales.
 4. Despliega y revisa el resultado de `migrate`, la salud de `app` y `proxy` y la ruta `/api/health`. Crea el administrador siguiendo el procedimiento del README desde un entorno privado con acceso al proyecto Compose.
 5. Conserva el nombre del proyecto, los volúmenes y los secretos en cada actualización. Cambiar la contraseña en Environment por sí sola no cambia las credenciales de PostgreSQL ya inicializadas.
 
